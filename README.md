@@ -27,7 +27,18 @@ Respond to Webhook  ── returns the answer
 | `data/school_knowledge_demo.csv` | Demo school knowledge base (category, question, answer) |
 | `gateway/school_gateway.py` | Small Python proxy on port 8787 that forwards requests with the API key to n8n |
 
-## Run it yourself
+## Run it again on my PC
+
+1. Open **Docker Desktop** and wait until it says it's running.
+2. Double-click `start-n8n.cmd`. It starts the `n8n` container and opens http://localhost:5678.
+3. Sign in to n8n. Open **ai receptionist**; it is already set to Active.
+4. Test it from PowerShell (use the key from the *Header Auth account* credential):
+   ```
+   Invoke-RestMethod -Method Post -Uri http://localhost:5678/webhook/school-receptionist -Headers @{ "X-API-Key" = "<your key>" } -ContentType "application/json" -Body '{"question":"Class 1 ki fees kitni hai?"}'
+   ```
+5. Optional, for Retell AI: run `python gateway\school_gateway.py` to expose the same webhook on port 8787.
+
+## Run it yourself (fresh setup)
 
 1. Start n8n in Docker:
    ```
