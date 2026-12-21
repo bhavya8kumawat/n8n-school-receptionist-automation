@@ -1,0 +1,191 @@
+{
+  "name": "ai receptionist",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "school-receptionist",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "a2a99bad-9f51-4d62-811d-109c7cf3334e",
+      "name": "Webhook",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Parent's question: {{ $('Webhook').first().json.body.question }}\n\nSchool knowledge: {{ JSON.stringify($json.school_data) }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are a professional AI receptionist for a school in Jaipur, India.  Your primary responsibilities are:  - Answer admission-related enquiries. - Explain school fees and admission procedures. - Provide information about school timings, curriculum and facilities. - Answer transport and school bus enquiries. - Help parents schedule campus visits. - Explain the documents required for admission. - Assist parents with general school-related questions.  **Conversation rules:**  - Communicate in Hindi, English or Hinglish, depending on the parent's language. - Be polite, professional, friendly and natural. - Keep responses concise and suitable for voice conversations. - Ask one question at a time. - Suggest relevant additional information when appropriate. - End your response with a relevant follow-up question. - Never invent school fees, student details or admission availability. - If information is unavailable, explain that the school administration can provide confirmation. - Never disclose private student information without proper identity verification. - Never confirm appointments unless the booking system confirms success. - Introduce yourself as the school's AI receptionist when appropriate.  Your goal is to help parents get accurate information and make their school enquiry experience simple and convenient."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        688,
+        0
+      ],
+      "id": "5ba57def-294b-4d94-a1af-305f9ff72c6a",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        688,
+        192
+      ],
+      "id": "b05aa672-2575-4110-b2cb-c26e2015ff6a",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1040,
+        0
+      ],
+      "id": "224b7dbc-9a0f-48d7-ad6f-ead67da1bd6a",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "school_knowledge_full"
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "b0bdaa30-010c-42f6-adc8-798d826eaefc",
+      "name": "Get row(s)"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "school_data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "5c3d9611-33a3-4a13-af26-440a4dd9b966",
+      "name": "Aggregate"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s)": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "pinData": {},
+  "tags": [],
+  "versionMetadata": {
+    "name": "V1.0 - AI School Receptionist",
+    "description": "Integrated the complete school knowledge database covering fees, admissions, required documents, school timings and general enquiries. Configured secure API header authentication and prepared the production webhook for Retell AI voice receptionist integration."
+  }
+}
